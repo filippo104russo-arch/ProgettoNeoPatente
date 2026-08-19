@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NeoPatente Garage</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Collegamento al file manifest -->
+     <link rel="manifest" href="/static/manifest.json">
+     <!-- Colore della barra del browser su mobile -->
+      <meta name="theme-color" content="#0f172a">
+
+</head>
+<body>
+
+    <div id="pg-auth" class="page active">
+        <div class="auth-container" style="max-width: 400px; margin: 50px auto; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-radius: 8px; background: white;">
+            <h2 id="auth-title" style="text-align: center; margin-bottom: 20px;">Accedi al tuo Garage</h2>
+            
+            <div style="margin-bottom: 15px;">
+                <label for="auth-email">Email:</label>
+                <input type="email" id="auth-email" placeholder="esempio@email.com" style="width: 100%; padding: 8px; margin-top: 5px;">
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label for="auth-password">Password:</label>
+                <input type="password" id="auth-password" placeholder="******" style="width: 100%; padding: 8px; margin-top: 5px;">
+                
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 5px;">
+                    <input type="checkbox" id="mostra-password-chk" onclick="mostraPassword()">
+                    <label for="mostra-password-chk" style="font-size: 0.85em; color: #555; cursor: pointer; user-select: none;">Mostra password</label>
+                </div>
+            </div>
+            
+            <button onclick="gestisciAuth('login')" style="width: 100%; padding: 10px; background: #2ecc71; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 10px;">Accedi</button>
+            <button onclick="gestisciAuth('registrazione')" style="width: 100%; padding: 10px; background: #34495e; color: white; border: none; border-radius: 4px; cursor: pointer;">Registrati (Nuovo Utente)</button>
+        </div>
+    </div>
+
+    <div class="container" id="app-content" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>🚗 NeoPatente</h1>
+            <button onclick="logout()" style="background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold;">Esci 🚪</button>
+        </div>
+
+        <section id="pg-garage" class="page">
+            <div class="header-section">
+                <h2>📋 Il Mio Garage</h2>
+            </div>
+            
+            <div id="lista-veicoli">
+                <p class="loading-text">Caricamento garage...</p>
+            </div>
+        </section>
+
+       <section id="pg-rifornimento" class="page">
+    <div class="header-section">
+        <h2>⛽ Nuovo Rifornimento</h2>
+    </div>
+    <div class="card">
+        <form id="form-rifornimento" onsubmit="salvaRifornimento(event)">
+            <label for="select_veicolo">Quale mezzo?</label>
+            <select id="select_veicolo">
+                <option value="">Caricamento...</option>
+            </select>
+            
+            <label for="rifornimento-data">Data e ora rifornimento:</label>
+            <input type="datetime-local" id="rifornimento-data" required>
+            
+            <input type="number" id="km_attuali" placeholder="Km totali (cruscotto)" required>
+            <input type="number" step="0.01" id="litri" placeholder="Litri inseriti" required>
+            <input type="number" step="0.01" id="prezzo_totale" placeholder="Totale speso (€)" required>
+            
+            <button type="submit" id="btn-rifornimento">Salva Rifornimento</button>
+        </form>
+    </div>
+</section>
+
+        <section id="pg-aggiungi" class="page">
+            <div class="header-section">
+                <h2>➕ Aggiungi Veicolo</h2>
+            </div>
+            <div class="card">
+                <form id="form-veicolo" onsubmit="event.preventDefault(); salvaVeicolo();">
+                    <input type="text" id="marca" placeholder="Marca (es. Alfa Romeo)" required>
+                    <input type="text" id="modello" placeholder="Modello (es. Giulietta)" required>
+                    <input type="text" id="targa" placeholder="Targa" required>
+                    
+                    <select id="tipo_mezzo">
+                        <option value="Auto">Auto 🚗</option>
+                        <option value="Moto">Moto 🏍️</option>
+                    </select>
+
+                    <select id="tipo_carburante">
+                        <option value="Benzina">Benzina</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="GPL">GPL</option>
+                    </select>
+
+                    <label for="file_libretto">Libretto (PDF/Foto):</label>
+                    <input type="file" id="file_libretto" accept="image/*,application/pdf">
+                    
+                    <label for="file_assicurazione">Assicurazione (PDF/Foto):</label>
+                    <input type="file" id="file_assicurazione" accept="image/*,application/pdf">
+
+                     <div style="margin-top: 15px; text-align: left;">
+                         <label style="font-size: 0.9em; font-weight: bold; color: var(--text);">📅 Scadenza Assicurazione:</label>
+                         <input type="date" id="scadenza_assicurazione" required>
+                    </div>
+                    
+                    <div style="margin-top: 10px; text-align: left;">
+                         <label style="font-size: 0.9em; font-weight: bold; color: var(--text);">📅 Scadenza Revisione:</label>
+                         <input type="date" id="scadenza_revisione" required>
+                    </div>
+
+                    <div style="margin-top: 10px; text-align: left;">
+                        <label style="font-size: 0.9em; font-weight: bold; color: var(--text);">💰 Scadenza Bollo:</label>
+                        <input type="date" id="scadenza_bollo" required>
+                    </div>
+
+                    <button type="submit" id="btn-salva">Salva Veicolo</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="pg-documenti" class="page">
+            <div class="header-section">
+                <h2>📂 Cassetto Digitale Privato</h2>
+            </div>
+            
+            <div class="card" style="border-left: 5px solid #3498db; background: #f8f9fa; padding: 20px; margin-bottom: 20px;">
+                <h3>🪪 Documento d'Identità Conducente</h3>
+                <div id="link-patente" style="margin: 15px 0;">
+                    <p style="font-size: 0.9em; color: gray;">Controllo patente nel cloud...</p>
+                </div>
+            </div>
+        </section> 
+
+        <section id="pg-cervello-ai" class="page" style="display: none;">
+            <div class="header-section">
+                <h2>🤖 Il Cervello AI & Risparmio</h2>
+                <p style="font-size: 0.85em; color: #666;">Chiedi consiglio all'assistente e mappa le tariffe in tempo reale.</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 20px; padding: 15px; border-radius: 8px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-top: 4px solid #9b59b6; display: flex; flex-direction: column; max-height: 450px;">
+                <h3 style="margin-top: 0; color: #8e44ad; display: flex; align-items: center; gap: 8px;">🧠 Assistente Virtuale NeoPatente</h3>
+                
+                <div id="chat-container" style="height: 250px; overflow-y: auto; padding: 10px; background: #f8f9fa; border-radius: 6px; margin-bottom: 10px; border: 1px solid #eee; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="background: #e1bee7; color: #4a148c; padding: 8px 12px; border-radius: 12px 12px 12px 0; max-width: 85%; align-self: flex-start; font-size: 0.9em; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                        Ciao! Sono il tuo assistente virtuale di viaggio. Scrivimi pure quanti chilometri devi fare o dove sei diretto (es. <em>"Devo percorrere 180 km"</em>), e calcolerò consumi e costi basandomi sulla tua guida reale! 🚗🔮
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="chat-input" placeholder="Scrivi qui... (es. Voglio fare 230 km)" style="flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.9em;" onkeypress="if(event.key === 'Enter') inviaMessaggioChatbot()">
+                    <button onclick="inviaMessaggioChatbot()" style="background: #9b59b6; color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.9em;">Invia</button>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 15px; border-radius: 8px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-top: 4px solid #2ecc71;">
+                <h3 style="margin-top: 0; color: #2ecc71;">⛽ Marketplace del Risparmio</h3>
+                <p style="font-size: 0.85em; color: #777; margin-bottom: 12px;">Trova i 5 distributori più convenienti nel raggio di 10km ordinati per il prezzo Self più basso.</p>
+                
+                <button onclick="cercaCarburanteEconomico()" style="width: 100%; padding: 10px; background: #2ecc71; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 15px;">
+                    🎯 Trova Distributori Economici Vicini
+                </button>
+                
+                <div id="lista-distributori">
+                    <p style="color: gray; text-align: center; font-style: italic; font-size:0.9em;">Clicca sul pulsante sopra per attivare la geolocalizzazione.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="pg-statistiche" class="page" style="display: none;">
+            <h2>📊 Statistiche Mensili</h2>
+            <div style="margin-bottom: 20px;">
+                <label for="stat-veicolo-select" style="font-weight: bold;">Seleziona Veicolo:</label>
+                <select id="stat-veicolo-select" onchange="caricaGrafici()" style="width: 100%; padding: 10px; margin-top: 5px; border-radius: 8px; border: 1px solid #ccc;"></select>
+            </div>
+
+            <div style="margin-bottom: 30px; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                <h4 style="margin-top:0;">💰 Spesa Totale Mensile (€)</h4>
+                <canvas id="chartSpese"></canvas>
+            </div>
+
+            <div style="margin-bottom: 30px; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                <h4 style="margin-top:0;">📈 Andamento Prezzo Carburante (€/L)</h4>
+                <canvas id="chartPrezzi"></canvas>
+            </div>
+        </section>
+
+        <section id="pg-sos" class="page" style="display: none;">
+            <h2>🚨 Centro SOS & Emergenze</h2>
+            <p>Numeri di soccorso rapido e guida immediata alle spie di bordo.</p>
+
+            <div class="sos-section" style="margin-bottom: 25px;">
+                <h3 style="color: #e74c3c;">📞 Numeri di Emergenza</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                    <a href="tel:112" style="background: #e74c3c; color: white; text-align: center; padding: 15px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 1.1em;">
+                        🚑 112 (NUE)
+                    </a>
+                    <a href="tel:116" style="background: #34495e; color: white; text-align: center; padding: 15px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 1.1em;">
+                        🛠️ Soccorso ACI (116)
+                    </a>
+                </div>
+            </div>
+
+            <div class="sos-section">
+                <h3>💡 Guida Rapida Spie Cruscotto</h3>
+                <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">Se una spia si accende, mantieni la calma e verifica il colore.</p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="border-left: 5px solid #e74c3c; background: #fff; padding: 12px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <strong style="color: #e74c3c; font-size: 1.1em;">🔴 Spie Rosse: Grave Pericolo / Arresto</strong>
+                        <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 0.9em; color: #333; line-height: 1.4;">
+                            <li><strong>🛢️ Pressione Olio:</strong> Olio motore insufficiente. Spegni subito il motore!</li>
+                            <li><strong>🌡️ Temperatura Acqua:</strong> Motore surriscaldato. Accosta e lascia raffreddare.</li>
+                            <li><strong>🔋 Batteria/Alternatore:</strong> Il sistema non carica la batteria. Raggiungi l'officina.</li>
+                            <li><strong>🛑 Impianto Frenante:</strong> Freno a mano inserito o liquido freni basso.</li>
+                        </ul>
+                    </div>
+
+                    <div style="border-left: 5px solid #f39c12; background: #fff; padding: 12px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <strong style="color: #f39c12; font-size: 1.1em;">🟡 Spie Gialle: Avaria / Controllo</strong>
+                        <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 0.9em; color: #333; line-height: 1.4;">
+                            <li><strong>🏃‍♂️ Check Engine (Avaria Motore):</strong> Problema di gestione motore. Richiede diagnosi.</li>
+                            <li><strong>ABS / ESP:</strong> Sistemi di sicurezza disattivati o in avaria.</li>
+                            <li><strong>⚠️ Pressione Pneumatici (TPMS):</strong> Una o più gomme sgonfie.</li>
+                            <li><strong>⛽ Riserva Carburante:</strong> Autonomia limitata. Fai rifornimento!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('pg-garage', this)"><span>📂</span><span>Garage</span></div>
+            <div class="nav-item" onclick="showPage('pg-rifornimento', this)"><span>⛽</span><span>Benzina</span></div>
+            <div class="nav-item" onclick="showPage('pg-cervello-ai', this)"><span>🤖</span><span>AI Brain</span></div>
+            <div class="nav-item" onclick="showPage('pg-documenti', this)"><span>🆔</span><span>Doc</span></div>
+            <div class="nav-item" onclick="showPage('pg-aggiungi', this)"><span>➕</span><span>Mezzo</span></div>
+            <div class="nav-item" onclick="apriStatistiche(); selezionaVoceMenu(this)"><span>📊</span><span>Stats</span></div>
+            <div class="nav-item" onclick="showPage('pg-sos', this)"><span>🚨</span><span>SOS</span></div>
+        </nav>
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+  </script>
+
+</body>
+</html>

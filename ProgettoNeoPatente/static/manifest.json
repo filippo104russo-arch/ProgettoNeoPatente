@@ -1,0 +1,24 @@
+{
+  "short_name": "NeoPatente",
+  "name": "NeoPatente - Gestione Veicoli",
+  "description": "App per il tracciamento e la gestione delle limitazioni dei veicoli",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/"
+}
